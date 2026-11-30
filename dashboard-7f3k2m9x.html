@@ -55,6 +55,11 @@ sitemap: false
     /* Pencil link next to SKU: opens the card file in the GitHub web editor */
     .edit-link { margin-left: 8px; font-size: 16px; text-decoration: none !important; opacity: 0.55; }
     .edit-link:hover, .edit-link:focus { opacity: 1; }
+    /* Seasons / Albums cells: name + view-on-site (eye) + edit-on-GitHub (pencil) */
+    .rel-item { display: inline-flex; align-items: center; gap: 6px; margin: 0 14px 4px 0; white-space: nowrap; }
+    .rel-name { font-weight: 600; }
+    .rel-icon { font-size: 16px; text-decoration: none !important; opacity: 0.55; }
+    .rel-icon:hover, .rel-icon:focus { opacity: 1; }
     .toolbar { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
     .toolbar .search-box { margin-top: 0; max-width: 420px; }
     .search-info { font-size: 13px; color: #555; margin-top: 8px; min-height: 18px; }
@@ -118,11 +123,17 @@ sitemap: false
           {% if sc.products contains item.sku %}
             {% assign sc_num = sc.url | remove: '/smart/sc' | remove: '/' %}
             {% assign season_count = season_count | plus: 1 %}
-            {% if season_str == "" %}
-              {% assign season_str = sc_num %}
-            {% else %}
-              {% assign season_str = season_str | append: ', ' | append: sc_num %}
+            {% comment %} Source file path for the edit link: relative_path first, fallback _smart/sc<NN>.md {% endcomment %}
+            {% assign sc_edit = sc.relative_path | default: "" | strip %}
+            {% assign sc_first = sc_edit | slice: 0 %}
+            {% if sc_first == "/" %}
+              {% assign sc_edit = sc_edit | slice: 1, 500 %}
             {% endif %}
+            {% if sc_edit == "" %}
+              {% capture sc_edit %}_smart/sc{{ sc_num }}.md{% endcapture %}
+            {% endif %}
+            {% capture season_item %}<span class="rel-item"><span class="rel-name">{{ sc_num }}</span><a class="rel-icon" href="{{ sc.url }}" target="_blank" rel="noopener" title="View season {{ sc_num }} on the site" aria-label="View season {{ sc_num }} on the site">&#128065;&#xFE0E;</a><a class="rel-icon" href="{{ gh_edit_base }}{{ sc_edit }}" target="_blank" rel="noopener" title="Edit season {{ sc_num }} on GitHub" aria-label="Edit season {{ sc_num }} on GitHub">&#9998;</a></span>{% endcapture %}
+            {% assign season_str = season_str | append: season_item %}
           {% endif %}
         {% endfor %}
 
@@ -132,11 +143,17 @@ sitemap: false
         {% for alb in site.albums %}
           {% if alb.products contains item.sku %}
             {% assign album_count = album_count | plus: 1 %}
-            {% if album_str == "" %}
-              {% assign album_str = alb.title %}
-            {% else %}
-              {% assign album_str = album_str | append: ', ' | append: alb.title %}
+            {% comment %} Source file path for the edit link: relative_path first, fallback _albums/<slug>.md {% endcomment %}
+            {% assign alb_edit = alb.relative_path | default: "" | strip %}
+            {% assign alb_first = alb_edit | slice: 0 %}
+            {% if alb_first == "/" %}
+              {% assign alb_edit = alb_edit | slice: 1, 500 %}
             {% endif %}
+            {% if alb_edit == "" %}
+              {% capture alb_edit %}_albums/{{ alb.slug }}.md{% endcapture %}
+            {% endif %}
+            {% capture album_item %}<span class="rel-item"><span class="rel-name">{{ alb.title }}</span><a class="rel-icon" href="{{ alb.url }}" target="_blank" rel="noopener" title="View album {{ alb.title | escape }} on the site" aria-label="View album {{ alb.title | escape }} on the site">&#128065;&#xFE0E;</a><a class="rel-icon" href="{{ gh_edit_base }}{{ alb_edit }}" target="_blank" rel="noopener" title="Edit album {{ alb.title | escape }} on GitHub" aria-label="Edit album {{ alb.title | escape }} on GitHub">&#9998;</a></span>{% endcapture %}
+            {% assign album_str = album_str | append: album_item %}
           {% endif %}
         {% endfor %}
         {% comment %} Redbubble presence: any non-empty value other than "none" counts as present {% endcomment %}
