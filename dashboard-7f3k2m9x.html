@@ -49,7 +49,9 @@ sitemap: false
     .img-issues { font-size: 12px; line-height: 1.5; margin-top: 4px; }
     .img-issues a { color: #b04a4a; font-weight: 600; }
     .toolbar { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
-    .toolbar .search-box { margin-top: 0; }
+    .toolbar .search-box { margin-top: 0; max-width: 420px; }
+    .search-info { font-size: 13px; color: #555; margin-top: 8px; min-height: 18px; }
+    .search-info .missing { color: #b04a4a; font-weight: 600; }
     .check-btn { padding: 8px 14px; cursor: pointer; }
     .check-progress { font-size: 13px; color: #555; }
     .only-bad { font-size: 14px; cursor: pointer; }
@@ -72,11 +74,13 @@ sitemap: false
   </div>
 
   <div class="toolbar">
-    <input type="text" id="searchBox" class="search-box" placeholder="Search by SKU or Title…">
+    <input type="text" id="searchBox" class="search-box" placeholder="SKU(s) or Title: C01-001, C01-018" title="Several SKUs: separate by comma, space or paste markdown links. Text: separate terms by comma (any term matches).">
     <button type="button" id="checkImagesBtn" class="check-btn">Check all images</button>
     <label class="only-bad"><input type="checkbox" id="onlyBad"> Only rows with image problems</label>
     <span class="check-progress" id="checkProgress"></span>
   </div>
+
+  <div class="search-info" id="searchInfo"></div>
 
   <table>
     <thead>
@@ -255,6 +259,7 @@ sitemap: false
       const searchBox = document.getElementById('searchBox');
       const loadMoreBtn = document.getElementById('loadMoreBtn');
       const noResults = document.getElementById('noResults');
+      const searchInfo = document.getElementById('searchInfo');
       const onlyBadBox = document.getElementById('onlyBad');
       const checkBtn = document.getElementById('checkImagesBtn');
       const progressEl = document.getElementById('checkProgress');
@@ -269,14 +274,48 @@ sitemap: false
         return Array.from(tbody.querySelectorAll('.inventory-row'));
       }
 
+      // Parse the search field into one of three modes:
+      //  - 'none': empty query, everything matches
+      //  - 'sku':  one or more full SKUs found anywhere in the text (plain list, comma/space
+      //            separated, or pasted markdown links) -> exact match against that set
+      //  - 'text': no full SKU found -> comma/semicolon/newline separated terms,
+      //            a row matches if ANY term is a substring of its SKU or title
+      //            (a single term behaves exactly like the old search)
+      const SKU_PATTERN = /c\d{2}-\d{3}/gi;
+
+      function parseQuery() {
+        const raw = searchBox.value.trim().toLowerCase();
+        if (!raw) return { mode: 'none' };
+        const found = raw.match(SKU_PATTERN);
+        if (found && found.length > 0) {
+          return { mode: 'sku', skus: Array.from(new Set(found)) };
+        }
+        const terms = raw.split(/[,;\n]+/).map(t => t.trim()).filter(Boolean);
+        return { mode: terms.length ? 'text' : 'none', terms: terms };
+      }
+
       function getMatchingRows() {
-        const query = searchBox.value.trim().toLowerCase();
+        const q = parseQuery();
         const onlyBad = onlyBadBox.checked;
         return getRows().filter(row => {
           if (onlyBad && !(Number(row.dataset.brokencount) > 0)) return false;
-          if (!query) return true;
-          return row.dataset.sku.includes(query) || row.dataset.title.includes(query);
+          if (q.mode === 'none') return true;
+          if (q.mode === 'sku') return q.skus.indexOf(row.dataset.sku) !== -1;
+          return q.terms.some(t => row.dataset.sku.includes(t) || row.dataset.title.includes(t));
         });
+      }
+
+      // Info line under the toolbar: how many SKUs were requested/found, and which are missing.
+      function updateSearchInfo(matching) {
+        const q = parseQuery();
+        if (q.mode !== 'sku') { searchInfo.innerHTML = ''; return; }
+        const known = new Set(getRows().map(r => r.dataset.sku));
+        const missing = q.skus.filter(s => !known.has(s));
+        let html = 'SKU list: ' + q.skus.length + ' requested, ' + matching.length + ' shown';
+        if (missing.length) {
+          html += ' · <span class="missing">not found: ' + esc(missing.join(', ').toUpperCase()) + '</span>';
+        }
+        searchInfo.innerHTML = html;
       }
 
       // Search filters across ALL rows (not just the ones currently paged in),
@@ -292,12 +331,13 @@ sitemap: false
 
         allRows.forEach(row => row.style.display = 'none');
 
-        const isFiltering = searchBox.value.trim().length > 0 || onlyBadBox.checked;
+        const isFiltering = parseQuery().mode !== 'none' || onlyBadBox.checked;
         const toShow = isFiltering ? matching : matching.slice(0, visibleCount);
 
         toShow.forEach(row => row.style.display = 'table-row');
 
         noResults.style.display = matching.length === 0 ? 'block' : 'none';
+        updateSearchInfo(matching);
 
         // Hide Load More while searching, or once everything is shown
         loadMoreBtn.style.display = (!isFiltering && visibleCount < matching.length) ? 'inline-block' : 'none';
