@@ -1849,7 +1849,8 @@ HOME PAGE
   text-align: center;
 }
 
-.home-name-frame > span {
+.home-name-frame > span,
+.home-name-frame > h1 {
   padding: 24px 34px;
   font-family: Georgia, 'Times New Roman', serif;
   font-weight: 700;
