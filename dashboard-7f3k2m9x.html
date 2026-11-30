@@ -52,6 +52,9 @@ sitemap: false
     .img-pending { color: #999; }
     .img-issues { font-size: 12px; line-height: 1.5; margin-top: 4px; }
     .img-issues a { color: #b04a4a; font-weight: 600; }
+    /* Pencil link next to SKU: opens the card file in the GitHub web editor */
+    .edit-link { margin-left: 8px; font-size: 16px; text-decoration: none !important; opacity: 0.55; }
+    .edit-link:hover, .edit-link:focus { opacity: 1; }
     .toolbar { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
     .toolbar .search-box { margin-top: 0; max-width: 420px; }
     .search-info { font-size: 13px; color: #555; margin-top: 8px; min-height: 18px; }
@@ -65,6 +68,9 @@ sitemap: false
 </head>
 <body>
   <h1>Inventory Dashboard</h1>
+
+  {% comment %} GitHub web editor base: change here if the repo or branch ever changes {% endcomment %}
+  {% assign gh_edit_base = "https://github.com/MarinPol/catnbloom.com/edit/main/" %}
 
   {% assign all_products = site.cottagecore | concat: site.witchy | sort: 'sku' %}
   {% assign c1_products = site.cottagecore | size %}
@@ -185,6 +191,16 @@ sitemap: false
           {% endif %}
         {% endfor %}
 
+        {% comment %} Card file path for the edit link: relative_path first, fallback _<collection>/<sku>.md {% endcomment %}
+        {% assign edit_path = item.relative_path | default: "" | strip %}
+        {% assign edit_first = edit_path | slice: 0 %}
+        {% if edit_first == "/" %}
+          {% assign edit_path = edit_path | slice: 1, 500 %}
+        {% endif %}
+        {% if edit_path == "" %}
+          {% capture edit_path %}_{{ item.collection }}/{{ item.sku | downcase }}.md{% endcapture %}
+        {% endif %}
+
         <tr class="inventory-row"
             data-sku="{{ item.sku | downcase }}"
             data-title="{{ item.title | downcase }}"
@@ -207,7 +223,7 @@ sitemap: false
               <span class="thumb-none">no image</span>
             {% endif %}
           </td>
-          <td><a href="/{{ item.collection_slug }}/{{ item.sku | downcase }}/" target="_blank" rel="noopener">{{ item.sku }}</a></td>
+          <td><a href="/{{ item.collection_slug }}/{{ item.sku | downcase }}/" target="_blank" rel="noopener">{{ item.sku }}</a><a class="edit-link" href="{{ gh_edit_base }}{{ edit_path }}" target="_blank" rel="noopener" title="Edit {{ item.sku }} on GitHub" aria-label="Edit {{ item.sku }} on GitHub">✎</a></td>
           <td>{{ item.title }}</td>
           <td>{{ item.collection_name }}</td>
           <td>
