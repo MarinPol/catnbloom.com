@@ -9,7 +9,13 @@ layout: null
   <description>New designs, collections and studio notes from CatnBloom.</description>
   <atom:link href="{{ site.url }}/feed.xml" rel="self" type="application/rss+xml"/>
 
-  {% assign cutoff = 'now' | date: "%s" | minus: 604800 %}
+  {% comment %}
+    NOTE: 'now' in Jekyll is the BUILD time, and this file is rendered once per build.
+    So this window is relative to the last deploy, not to the moment the newsletter
+    script reads the feed. Keep it wide (30 days) so items do not drop out of the feed
+    between builds. The exact "last 7 days" selection is done by scripts/send_newsletter.py.
+  {% endcomment %}
+  {% assign cutoff = 'now' | date: "%s" | minus: 2592000 %}
 
   {% comment %}— PRODUCTS: cottagecore + witchy —{% endcomment %}
   {% assign all_products = site.cottagecore | concat: site.witchy %}
