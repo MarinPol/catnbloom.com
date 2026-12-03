@@ -71,9 +71,7 @@ FEED_URL = "https://www.catnbloom.com/feed.xml"
 RESEND_API_URL = "https://api.resend.com/emails"
 SENDER_ADDRESS = "CatnBloom Studio <newsletter@mail.catnbloom.com>"
 
-# TEMPORARY (2026-12-02): widened to 10 days for ONE manual send of the issue
-# missed on 2026-11-30 (sn01-007, c01-045). REVERT TO 7 right after sending.
-WINDOW_DAYS = 10
+WINDOW_DAYS = 7
 EMAIL_SUBJECT = "CatnBloom Studio — Weekly Update"
 SITE_URL = "https://www.catnbloom.com"
 SMART_COLLECTIONS_URL = "https://www.catnbloom.com/smart/"
