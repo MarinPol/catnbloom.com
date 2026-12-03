@@ -42,7 +42,8 @@ ASSUMPTIONS:
   - Rows written BEFORE the token was introduced (no unsub_token) will get an
     email with the mailto fallback -- see UNSUBSCRIBE_FALLBACK_EMAIL below.
     These rows need to be closed separately (re-subscription or backfill).
-  - Content selection window -- 7 days from the current run time
+  - Content selection window -- 7 days back, counted from the START of that
+    day (00:00 UTC), not from the exact run time
   - Email subject -- "CatnBloom Studio -- Weekly Update"
   - Sender address -- newsletter@mail.catnbloom.com (the same verified
     subdomain that worker.js already uses for confirmation emails)
@@ -220,7 +221,15 @@ def load_recent_feed_items(feed_url, window_days):
         log("ERROR: no <channel> tag found in feed.xml")
         return []
 
-    cutoff = datetime.now(timezone.utc) - timedelta(days=window_days)
+    # The cutoff is floored to 00:00 UTC of the day window_days ago. Feed dates
+    # (pubDate) are always midnight UTC, so an exact "now - 7 days" cutoff (e.g.
+    # Monday 14:00) would silently drop items dated on the same weekday a week
+    # earlier (Monday 00:00). Flooring to the start of the day keeps them in.
+    # Trade-off: an item dated on the run weekday itself can appear in two
+    # consecutive issues; this is accepted to avoid losing items.
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=window_days)).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
     items = []
 
     for item in channel.findall("item"):
