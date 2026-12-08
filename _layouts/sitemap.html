@@ -119,6 +119,27 @@
       </section>
       {% endif %}
 
+      <!-- ===== SECTION: FREEBIES ===== -->
+      <!-- Auto-collects page(s) with layout: freebies and lists every item from their items[]; new freebies appear here without editing this file -->
+      {% assign freebie_pages = site.pages | where: "layout", "freebies" | where_exp: "p", "p.status != 'hidden'" %}
+      {% if freebie_pages.size > 0 %}
+      <section class="sitemap-section">
+        <h3 class="icon-title"><i data-lucide="gift"></i>Freebies</h3>
+
+        {% for fp in freebie_pages %}
+        <a href="{{ fp.url }}" class="sitemap-subgroup-title">{{ fp.title }} — All downloads</a>
+
+        {% if fp.items.size > 0 %}
+        <ul class="sitemap-list">
+          {% for item in fp.items %}
+          <li><a href="{{ fp.url }}#{{ item.id }}">{{ item.title }}</a></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% endfor %}
+      </section>
+      {% endif %}
+
       <!-- ===== SECTION: STUDIO PAGES ===== -->
       <section class="sitemap-section">
         <h3 class="icon-title"><i data-lucide="info"></i>Studio</h3>
