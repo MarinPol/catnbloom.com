@@ -128,7 +128,7 @@
   {%- comment -%}
   =========================
   ALBUM LOGIC
-  (Индекс /albums/ не создаётся — "Albums" не кликабелен)
+  (The /albums/ index page does not exist, so "Albums" is not a link)
   =========================
   {%- endcomment -%}
 
@@ -143,6 +143,18 @@
     <span class="current-page">
       {{ page.hero_title | default: page.title }}
     </span>
+
+  {%- comment -%}
+  =========================
+  FREEBIES PAGE LOGIC
+  =========================
+  {%- endcomment -%}
+
+  {% elsif page.layout == "freebies" %}
+
+    <span>/</span>
+
+    <span class="current-page">Freebies</span>
 
   {%- comment -%}
   =========================
