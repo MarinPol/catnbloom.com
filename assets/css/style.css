@@ -4019,13 +4019,24 @@ article photo and from any image inside .article-body (attached by JS).
 
 
 
+
 /* =====================================================
    FREEBIES PAGE (layout: freebies)
    Append to the END of assets/css/style.css.
    Uses existing tokens with safe fallbacks; .buy-button is reused.
    ===================================================== */
+
+/* The global .container is a flex row: stack the page blocks vertically,
+   each block takes the full width (no text wrapping around the cards). */
+.freebies-page {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 32px;
+}
+
 .freebies-hero {
-  margin-bottom: 28px;
+  width: 100%;
 }
 
 .freebies-intro {
@@ -4036,13 +4047,13 @@ article photo and from any image inside .article-body (attached by JS).
 .freebies-list {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 40px;
   width: 100%;
 }
 
 .freebies-card {
   display: grid;
-  grid-template-columns: minmax(220px, 340px) 1fr;
+  grid-template-columns: minmax(220px, 340px) minmax(0, 1fr);
   gap: 32px;
   align-items: start;
 }
@@ -4072,6 +4083,20 @@ article photo and from any image inside .article-body (attached by JS).
   margin: 0;
 }
 
+/* File type badge at the end of the item title */
+.freebies-format {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 6px;
+  padding: 2px 10px;
+  border: 1px solid var(--brand-primary, #a3b18a);
+  border-radius: 999px;
+  font-size: var(--font-caption, 14px);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-secondary, #666);
+}
+
 .freebies-card-text {
   max-width: 560px;
   margin: 0;
@@ -4081,7 +4106,8 @@ article photo and from any image inside .article-body (attached by JS).
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-width: 360px;
+  width: 100%;
+  max-width: 260px;
 }
 
 .freebies-download {
@@ -4100,10 +4126,16 @@ article photo and from any image inside .article-body (attached by JS).
   color: var(--text-secondary, #666);
 }
 
+/* License note and share buttons: their own full-width rows below the items */
 .freebies-license {
-  margin-top: 32px;
+  width: 100%;
+  margin: 0;
   font-size: var(--font-caption, 14px);
   color: var(--text-secondary, #666);
+}
+
+.freebies-share {
+  width: 100%;
 }
 
 @media (max-width: 768px) {
