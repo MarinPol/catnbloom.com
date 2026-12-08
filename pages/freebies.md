@@ -22,13 +22,13 @@ items:
     preview: /assets/images/freebies/christmas-ecard-2026-preview.webp
     alt: "Christmas e-card with two white cats in golden scarves holding paws next to a small tree, with the words Merry Christmas above"
     versions:
-      - label: "Download e-card"
+      - label: "Download"
         version: "ready"
         file: /assets/downloads/catnbloom-merry-christmas-ecard.jpg
         format: "JPG"
         hint: ""
       # Reserved: blank version for personal messages.
-      # - label: "Download with space for your message"
+      # - label: "Download blank version"
       #   version: "blank"
       #   file: /assets/downloads/catnbloom-merry-christmas-ecard-blank.jpg
       #   format: "JPG"
