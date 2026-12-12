@@ -7,5 +7,6 @@ seo_description: "A curated black-and-white capsule of CatnBloom cat and plant d
 og_image: "/assets/images/albums/monochrome-og.webp"
 
 products:
+  - C02-016
   - C02-020
 ---
