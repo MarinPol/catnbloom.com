@@ -4153,3 +4153,41 @@ article photo and from any image inside .article-body (attached by JS).
   }
 }
 
+
+/* =====================================================
+   FREEBIES: ABOUT + CROSS-LINKS BLOCKS (layout: freebies)
+   "About" text under the items, and the automatic list of site pages that mention Freebies
+   (reuses the global .article-read-also / .read-also-* styles).
+   ===================================================== */
+.freebies-about {
+  width: 100%;
+  max-width: 760px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border, #c8d9b8);
+}
+
+.freebies-about-title {
+  margin: 0 0 12px;
+}
+
+.freebies-about p {
+  margin: 0 0 12px;
+}
+
+.freebies-about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.freebies-mentions {
+  width: 100%;
+  max-width: 760px;
+}
+
+.freebies-mentions .article-read-also {
+  margin-top: 0;
+}
