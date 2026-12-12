@@ -4174,13 +4174,25 @@ article photo and from any image inside .article-body (attached by JS).
   margin: 0 0 12px;
 }
 
-.freebies-about-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
+/* Links inside the About text: no underline, small arrow icon after the link (like Wikipedia) */
+.freebies-about a {
+  text-decoration: none;
+  color: var(--brand-secondary, var(--brand-primary));
+  font-weight: 600;
+}
+
+.freebies-about a::after {
+  content: "\2197";
+  display: inline-block;
+  margin-left: 2px;
+  font-size: 0.75em;
+  font-weight: 400;
+  vertical-align: super;
+  line-height: 1;
+}
+
+.freebies-about a:hover {
+  text-decoration: underline;
 }
 
 .freebies-mentions {
