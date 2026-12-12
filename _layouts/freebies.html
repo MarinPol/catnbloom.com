@@ -72,6 +72,78 @@
     </section>
     {% endif %}
 
+    {% if page.about_text and page.about_text.size > 0 %}
+    <section class="freebies-about">
+      <h2 class="freebies-about-title">{{ page.about_title | default: "About Freebies" }}</h2>
+      {% for para in page.about_text %}
+      <p>{{ para }}</p>
+      {% endfor %}
+      {% if page.about_links and page.about_links.size > 0 %}
+      <ul class="freebies-about-links">
+        {% for link in page.about_links %}
+        <li><a href="{{ link.url }}">{{ link.label }}</a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% comment %}
+      CROSS-LINKS: every place on the site that mentions Freebies, found automatically.
+      A page counts if it links to /freebies/ in its text (or, for Studio Notes, has the tag "freebies").
+      Checked: Studio Notes, regular pages (page body) and product cards (author_note).
+      Nothing to maintain by hand: a new article that links to /freebies/ appears here after the next build.
+    {% endcomment %}
+    {% assign mentions = "" | split: "" %}
+    {% assign mention_urls = "" | split: "" %}
+
+    {% assign notes_sorted = site.studio_notes | sort: "date" | reverse %}
+    {% for note in notes_sorted %}
+      {% if note.status != "hidden" and note.url != page.url %}
+        {% if note.tags contains "freebies" or note.content contains "/freebies/" %}
+          {% unless mention_urls contains note.url %}
+            {% assign mentions = mentions | push: note %}
+            {% assign mention_urls = mention_urls | push: note.url %}
+          {% endunless %}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+
+    {% for other in site.pages %}
+      {% if other.status != "hidden" and other.url != page.url and other.layout != "sitemap" %}
+        {% if other.content contains "/freebies/" %}
+          {% unless mention_urls contains other.url %}
+            {% assign mentions = mentions | push: other %}
+            {% assign mention_urls = mention_urls | push: other.url %}
+          {% endunless %}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+
+    {% assign mention_cards = site.cottagecore | concat: site.witchy %}
+    {% for card in mention_cards %}
+      {% if card.status != "hidden" and card.author_note contains "/freebies/" %}
+        {% unless mention_urls contains card.url %}
+          {% assign mentions = mentions | push: card %}
+          {% assign mention_urls = mention_urls | push: card.url %}
+        {% endunless %}
+      {% endif %}
+    {% endfor %}
+
+    {% if mentions.size > 0 %}
+    <section class="freebies-mentions">
+      <div class="article-read-also">
+        <div class="read-also-heading">
+          <i data-lucide="book-open"></i>
+          <span>{{ page.mentions_title | default: "Freebies on our site" }}</span>
+        </div>
+        {% for m in mentions %}
+        <a href="{{ m.url }}" class="read-also-item">{{ m.hero_title | default: m.title }}</a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
     {% if page.license_note %}
     <p class="freebies-license">{{ page.license_note }}</p>
     {% endif %}
