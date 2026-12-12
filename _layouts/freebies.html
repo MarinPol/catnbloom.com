@@ -76,15 +76,8 @@
     <section class="freebies-about">
       <h2 class="freebies-about-title">{{ page.about_title | default: "About Freebies" }}</h2>
       {% for para in page.about_text %}
-      <p>{{ para }}</p>
+      {{ para | markdownify }}
       {% endfor %}
-      {% if page.about_links and page.about_links.size > 0 %}
-      <ul class="freebies-about-links">
-        {% for link in page.about_links %}
-        <li><a href="{{ link.url }}">{{ link.label }}</a></li>
-        {% endfor %}
-      </ul>
-      {% endif %}
     </section>
     {% endif %}
 
