@@ -65,6 +65,11 @@ sitemap: false
     .search-info { font-size: 13px; color: #555; margin-top: 8px; min-height: 18px; }
     .search-info .missing { color: #b04a4a; font-weight: 600; }
     .check-btn { padding: 8px 14px; cursor: pointer; }
+    /* Compact view: only the first three columns (Preview, SKU, Title) stay visible */
+    #inventoryTable.compact-view th:nth-child(n+4),
+    #inventoryTable.compact-view td:nth-child(n+4) { display: none; }
+    #inventoryTable.compact-view { width: auto; max-width: 100%; }
+    .view-toggle[aria-pressed="true"] { background: #a3b18a; border-color: #a3b18a; color: #1f2d17; font-weight: 600; }
     .check-progress { font-size: 13px; color: #555; }
     .only-bad { font-size: 14px; cursor: pointer; }
     .thumb-none { display: inline-block; width: 72px; height: 72px; line-height: 72px; text-align: center;
@@ -90,6 +95,7 @@ sitemap: false
 
   <div class="toolbar">
     <input type="text" id="searchBox" class="search-box" placeholder="SKU(s) or Title: C01-001, C01-018" title="Several SKUs: separate by comma, space or paste markdown links. Text: separate terms by comma (any term matches).">
+    <button type="button" id="compactBtn" class="check-btn view-toggle" aria-pressed="false" title="Show only Preview, SKU and Title; hide the other columns">Compact view: off</button>
     <button type="button" id="checkImagesBtn" class="check-btn">Check all images</button>
     <label class="only-bad"><input type="checkbox" id="onlyBad"> Only rows with image problems</label>
     <span class="check-progress" id="checkProgress"></span>
@@ -97,7 +103,7 @@ sitemap: false
 
   <div class="search-info" id="searchInfo"></div>
 
-  <table>
+  <table id="inventoryTable">
     <thead>
       <tr>
         <th style="cursor:default;">Preview</th>
@@ -301,6 +307,8 @@ sitemap: false
       const checkBtn = document.getElementById('checkImagesBtn');
       const progressEl = document.getElementById('checkProgress');
       const headers = document.querySelectorAll('th.sortable');
+      const table = document.getElementById('inventoryTable');
+      const compactBtn = document.getElementById('compactBtn');
 
       const PAGE_SIZE = 24;
       let visibleCount = PAGE_SIZE;
@@ -413,6 +421,25 @@ sitemap: false
       });
 
       searchBox.addEventListener('input', applySearch);
+
+      // Compact view toggle: CSS hides columns 4+ (everything after Preview, SKU, Title).
+      // The choice is remembered in localStorage; storage errors are ignored.
+      const COMPACT_KEY = 'dashboardCompactView';
+
+      function setCompact(on) {
+        table.classList.toggle('compact-view', on);
+        compactBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        compactBtn.textContent = on ? 'Compact view: on' : 'Compact view: off';
+        try { localStorage.setItem(COMPACT_KEY, on ? '1' : '0'); } catch (e) { /* ignore */ }
+      }
+
+      compactBtn.addEventListener('click', () => {
+        setCompact(!table.classList.contains('compact-view'));
+      });
+
+      try {
+        if (localStorage.getItem(COMPACT_KEY) === '1') setCompact(true);
+      } catch (e) { /* ignore */ }
 
       loadMoreBtn.addEventListener('click', () => {
         visibleCount += PAGE_SIZE;
