@@ -82,6 +82,46 @@
     </div>
     {% endif %}
 
+    <!-- DESIGNS IN THIS NOTE — optional. Shown only when front matter has
+         featured_designs: [C01-044, ...]. Cards are looked up by SKU in both
+         core collections; hidden or missing cards are skipped silently.
+         No field = nothing renders, the article looks as before. -->
+    {% assign featured_list = "" | split: "" %}
+    {% if page.featured_designs and page.featured_designs.size > 0 %}
+      {% assign all_products = site.cottagecore | concat: site.witchy %}
+      {% for sku in page.featured_designs %}
+        {% assign sku_clean = sku | strip | upcase %}
+        {% assign found = all_products | where: "sku", sku_clean | first %}
+        {% if found and found.status != 'hidden' %}
+          {% assign featured_list = featured_list | push: found %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+
+    {% if featured_list.size > 0 %}
+    <div class="article-designs">
+      <div class="read-also-heading">
+        <i data-lucide="layout-grid"></i>
+        <span>Designs in this note</span>
+      </div>
+      <div class="article-designs-grid">
+        {% for product in featured_list %}
+        {% assign design_name = product.title | remove: " — Wearable Art" %}
+        {% assign design_img = product.image_url %}
+        {% if design_img contains "ik.imagekit.io" %}
+          {% unless design_img contains "?" %}
+            {% assign design_img = design_img | append: "?tr=w-400,h-400,c-at_max,f-auto" %}
+          {% endunless %}
+        {% endif %}
+        <a href="{{ product.url }}" class="article-design-card">
+          <img src="{{ design_img }}" alt="{{ design_name }}" loading="lazy">
+          <span class="article-design-card-title">{{ design_name }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
     <!-- GALLERY — same pattern as product-bridge -->
     {% if page.detail_images and page.detail_images.size > 0 %}
     <div class="detail-gallery">
@@ -136,46 +176,6 @@
     <div class="article-body" id="articleBody">
       {{ content }}
     </div>
-
-    <!-- DESIGNS IN THIS NOTE — optional. Shown only when front matter has
-         featured_designs: [C01-044, ...]. Cards are looked up by SKU in both
-         core collections; hidden or missing cards are skipped silently.
-         No field = nothing renders, the article looks as before. -->
-    {% assign featured_list = "" | split: "" %}
-    {% if page.featured_designs and page.featured_designs.size > 0 %}
-      {% assign all_products = site.cottagecore | concat: site.witchy %}
-      {% for sku in page.featured_designs %}
-        {% assign sku_clean = sku | strip | upcase %}
-        {% assign found = all_products | where: "sku", sku_clean | first %}
-        {% if found and found.status != 'hidden' %}
-          {% assign featured_list = featured_list | push: found %}
-        {% endif %}
-      {% endfor %}
-    {% endif %}
-
-    {% if featured_list.size > 0 %}
-    <div class="article-designs">
-      <div class="read-also-heading">
-        <i data-lucide="layout-grid"></i>
-        <span>Designs in this note</span>
-      </div>
-      <div class="article-designs-grid">
-        {% for product in featured_list %}
-        {% assign design_name = product.title | remove: " — Wearable Art" %}
-        {% assign design_img = product.image_url %}
-        {% if design_img contains "ik.imagekit.io" %}
-          {% unless design_img contains "?" %}
-            {% assign design_img = design_img | append: "?tr=w-400,h-400,c-at_max,f-auto" %}
-          {% endunless %}
-        {% endif %}
-        <a href="{{ product.url }}" class="article-design-card">
-          <img src="{{ design_img }}" alt="{{ design_name }}" loading="lazy">
-          <span class="article-design-card-title">{{ design_name }}</span>
-        </a>
-        {% endfor %}
-      </div>
-    </div>
-    {% endif %}
 
     {% if page.tags %}
     <div class="tags-container">
