@@ -4209,7 +4209,7 @@ article photo and from any image inside .article-body (attached by JS).
    ARTICLE: DESIGNS IN THIS NOTE (optional block, article.html)
    Shown only when front matter has featured_designs.
    Sits in the left block under Read Also (same 24px top spacing as
-   .article-read-also). Heading reuses .read-also-heading.
+   .article-read-also). Heading reuses .read-also-heading. 
 ========================= */
 
 .article-designs {
